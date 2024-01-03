@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+		"build": "tsc -p tsconfig.json",
+		"start": "node dist/index.js"
   },
   "keywords": [],
   "author": "Luis-St",
@@ -10,5 +12,9 @@
   "description": "",
   "dependencies": {
     "fastify": "^4.25.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.6",
+    "typescript": "^5.3.3"
   }
 }
