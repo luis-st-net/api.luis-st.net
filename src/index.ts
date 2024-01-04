@@ -26,6 +26,30 @@ server.register(import("@fastify/cors"), {
 	},
 });
 
+server.register(import("@fastify/rate-limit"), {
+	max: (request, key) => {
+		return process.env.MODE === "dev" ? 1 : 120;
+	},
+	ban: 10,
+	timeWindow: 1000 * 60,
+	nameSpace: "Rate-Limit-",
+	keyGenerator: (request) => {
+		return (request.headers["X-Real-IP"] || request.ip) as string;
+	},
+	errorResponseBuilder: (request, context) => {
+		let message = `Request limit of ${context.max} reached try again in ${context.ttl}`;
+		if (context.ban) {
+			message = "You are banned from this service";
+		}
+		return {
+			code: context.ban ? 403 : 429,
+			error: context.ban ? "Forbidden" : "Too Many Requests",
+			message: message,
+			expiresIn: context.ttl,
+		};
+	},
+});
+
 server.get("/", async (request, response) => {
 	return response.status(200).send({});
 });
