@@ -1,4 +1,7 @@
 import fastify from "fastify";
+import { configure } from "./environment";
+
+configure();
 
 const server = fastify({
 	logger: true,
