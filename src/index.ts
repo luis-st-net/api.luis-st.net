@@ -10,6 +10,22 @@ const server = fastify({
 	trustProxy: true,
 });
 
+server.register(import("@fastify/cors"), {
+	origin: (origin, callback) => {
+		if (process.env.MODE === "dev") {
+			return callback(null, true);
+		}
+		if (origin) {
+			
+			let host = new URL(origin).hostname;
+			if (host === "127.0.0.1") {
+				return callback(null, true);
+			}
+		}
+		return callback(null, false);
+	},
+});
+
 server.get("/", async (request, response) => {
 	return response.status(200).send({});
 });
