@@ -1,6 +1,7 @@
 import Fastify, { FastifyInstance } from "fastify";
 import { configure } from "./environment";
 import { getIp } from "./utils";
+import { registerInternal } from "./routes/internal";
 
 configure();
 
@@ -43,28 +44,7 @@ server.get("/", async (request, response) => {
 	return response.status(200).send({});
 });
 
-server.register((instance, options, done) => {
-	instance.get("/health", async (request, response) => {
-		return response.status(200).send({ ok: true });
-	});
-	instance.get("/debug", async (request, response) => {
-		return response.status(200).send({
-			headers: request.headers,
-			query: request.query,
-			body: request.body,
-		});
-	});
-	instance.get("/status", async (request, response) => {
-		return response.status(200).send({
-			upTime: process.uptime(),
-			platform: process.platform,
-			arch: process.arch,
-			cpu: process.cpuUsage(),
-			memory: process.memoryUsage(),
-		});
-	});
-	done();
-}, { prefix: "/internal" });
+server.register(registerInternal, { prefix: "/internal" });
 
 const settings = {
 	port: Number(process.env.PORT) || 3000,
