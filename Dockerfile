@@ -1,7 +1,7 @@
 # Build image with:
 #  docker buildx build --load --platform linux/arm64 -t rest-api:latest .
 # Save image with:
-#  docker save -o D:\Programmieren\Docker\Images\rest-api-<version>.tar <image>
+#  docker save -o D:\Programmieren\Docker\Images\Rest-API\rest-api-<version>.tar <image>
 # Load image with:
 #  docker load -i rest-api-<version>.tar
 # Retag image with:
