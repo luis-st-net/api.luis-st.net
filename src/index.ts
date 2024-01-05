@@ -1,6 +1,7 @@
 import Fastify, { FastifyInstance } from "fastify";
 import { configure } from "./environment";
 import { getIp } from "./utils";
+import { root } from "./routes/root";
 import { registerInternal } from "./routes/internal";
 
 configure();
@@ -41,7 +42,7 @@ server.register(import("@fastify/rate-limit"), {
 });
 
 server.get("/", async (request, response) => {
-	return response.status(200).send({});
+	return response.status(200).send(root());
 });
 
 server.register(registerInternal, { prefix: "/internal" });
