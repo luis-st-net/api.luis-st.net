@@ -1,5 +1,6 @@
 import Fastify, { FastifyInstance } from "fastify";
 import { configure } from "./environment";
+import { getIp } from "./utils";
 
 configure();
 
@@ -23,9 +24,7 @@ server.register(import("@fastify/rate-limit"), {
 	ban: 10,
 	timeWindow: 1000 * 60,
 	nameSpace: "Rate-Limit-",
-	keyGenerator: (request) => {
-		return (request.headers["X-Real-IP"] || request.ip) as string;
-	},
+	keyGenerator: (request) => getIp(request),
 	errorResponseBuilder: (request, context) => {
 		let message = `Request limit of ${context.max} reached try again in ${context.ttl}`;
 		if (context.ban) {
