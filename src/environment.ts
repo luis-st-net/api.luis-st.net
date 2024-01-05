@@ -1,9 +1,14 @@
-import { readFileSync } from "fs";
+import { readFileSync, existsSync } from "fs";
 
 const regex = /^\s*([\w.-]+)\s*=\s*(.*)?\s*$/;
 
 export function configure() {
-	for (const line of readFileSync(`${process.cwd()}/.env`, "utf8").split(/[\r\n]/)) {
+	const file = `${process.cwd()}/.env`;
+	if (!existsSync(file)) {
+		console.warn(`No .env file found at ${file} (can be ignored in production)`);
+		return;
+	}
+	for (const line of readFileSync(file, "utf8").split(/[\r\n]/)) {
 		const [, key, value] = line.match(regex) || [];
 		if (!key) {
 			continue;
@@ -11,5 +16,3 @@ export function configure() {
 		process.env[key] = value?.trim();
 	}
 }
-
-

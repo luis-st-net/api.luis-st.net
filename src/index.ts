@@ -1,9 +1,9 @@
-import fastify from "fastify";
+import Fastify, { FastifyInstance } from "fastify";
 import { configure } from "./environment";
 
 configure();
 
-const server = fastify({
+const server: FastifyInstance = Fastify({
 	logger: true,
 	return503OnClosing: true,
 	caseSensitive: false,
@@ -12,23 +12,13 @@ const server = fastify({
 
 server.register(import("@fastify/cors"), {
 	origin: (origin, callback) => {
-		if (process.env.MODE === "dev") {
-			return callback(null, true);
-		}
-		if (origin) {
-			
-			let host = new URL(origin).hostname;
-			if (host === "127.0.0.1") {
-				return callback(null, true);
-			}
-		}
-		return callback(null, false);
+		return callback(null, process.env.MODE === "dev");
 	},
 });
 
 server.register(import("@fastify/rate-limit"), {
 	max: (request, key) => {
-		return process.env.MODE === "dev" ? 1 : 120;
+		return process.env.MODE === "dev" ? 1000 : 120;
 	},
 	ban: 10,
 	timeWindow: 1000 * 60,
@@ -79,7 +69,7 @@ server.register((instance, options, done) => {
 
 const settings = {
 	port: Number(process.env.PORT) || 3000,
-	host: process.env.HOST || "127.0.0.1",
+	host: process.env.HOST || (process.env.MODE === "dev" ? "127.0.0.1" : "0.0.0.0"),
 };
 server.listen(settings, (error, address) => {
 	if (error) {
