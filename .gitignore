@@ -6,7 +6,7 @@ logs/
 node_modules/
 
 # dotenv environment variable files
-*.env
+.env
 
 # Next.js build output
 out/
