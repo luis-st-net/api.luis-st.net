@@ -23,7 +23,7 @@ RUN npm prune --omit=dev
 
 EXPOSE 3000
 
-ENV MODE production
+ENV MODE prod
 ENV PORT 3000
 ENV HOST 0.0.0.0
 
