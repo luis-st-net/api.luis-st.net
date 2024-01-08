@@ -2,21 +2,16 @@ import { FastifyInstance, FastifyPluginOptions, FastifyRequest } from "fastify";
 import os from "os";
 
 export function registerInternal(instance: FastifyInstance, options: FastifyPluginOptions, done: Function) {
-	instance.get("/debug", async (request, response) => {
+	instance.get("/access", async (request, response) => {
 		return response.status(200).send({
-			headers: request.headers,
-			query: request.query,
-			body: request.body,
-			info: {
-				hostname: request.hostname,
-				method: request.method,
-				protocol: request.protocol,
-				originalUrl: request.originalUrl,
-				ip: request.ips || request.ip,
-			}
+			access: hasInternalAccess(request),
+			message: hasInternalAccess(request) ? "Full access" : "Internal access only",
 		});
 	});
 	instance.get("/server", async (request, response) => {
+		if (!hasInternalAccess(request)) {
+			return response.status(403).send({ error: "Forbidden" });
+		}
 		return response.status(200).send({
 			upTime: os.uptime(),
 			platform: os.platform(),
