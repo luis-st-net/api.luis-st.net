@@ -3,6 +3,7 @@ import { configure } from "./environment";
 import { getIp } from "./utils";
 import { root } from "./routes/root";
 import { registerInternal } from "./routes/internal";
+import { registerPublic } from "./routes/public";
 import * as process from "process";
 
 configure();
@@ -47,6 +48,7 @@ server.get("/", async (request, response) => {
 });
 
 server.register(registerInternal, { prefix: "/internal" });
+server.register(registerPublic, { prefix: "/public" });
 
 const settings = {
 	port: Number(process.env.PORT) || 3000,
