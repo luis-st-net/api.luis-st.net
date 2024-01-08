@@ -1,4 +1,10 @@
-import { FastifyRequest} from "fastify";
+import { FastifyRequest } from "fastify";
+import * as process from "process";
+
+export interface Doc {
+	methods: Array<string>;
+	usage: string;
+}
 
 export function getIp(request: FastifyRequest): string {
 	if (request.headers["X-Real-IP"]) {
@@ -13,4 +19,18 @@ export function getIp(request: FastifyRequest): string {
 
 export function hasInternalAccess(request: FastifyRequest): boolean {
 	return process.env.MODE === "dev" || getIp(request) === process.env.IPv4 || getIp(request) === process.env.IPv6;
+}
+
+export function createRootDoc(routeOnly: boolean): object {
+	return {
+		methods: ["GET"],
+		usage: `${routeOnly ? "This routes documentation" : "Documentation for the sub-routes"}`,
+	};
+}
+
+export function createDoc(doc: Doc): object {
+	return {
+		methods: doc.methods,
+		usage: doc.usage,
+	};
 }

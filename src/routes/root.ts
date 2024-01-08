@@ -1,10 +1,12 @@
-export function root() {
+import { FastifyRequest } from "fastify";
+import { createDoc, createRootDoc } from "../utils";
+import { internalDoc } from "./internal";
+import { publicDoc } from "./public";
+
+export function root(request: FastifyRequest): object {
 	return {
-		"/": "[GET] - This routes documentation",
-		"/internal": {
-			"/health": "[GET] - Health check, returns 200 if the server is up",
-			"/debug": "[GET] - Returns the request as json in the response for debugging",
-			"/status": "[GET] - Server information's like uptime, cpu, memory, etc",
-		},
+		"/": createRootDoc(true),
+		"/internal": internalDoc(request),
+		"/public": publicDoc(request),
 	};
 }

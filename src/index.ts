@@ -44,7 +44,7 @@ server.register(import("@fastify/rate-limit"), {
 });
 
 server.get("/", async (request, response) => {
-	return response.status(200).send(root());
+	return response.status(200).send(root(request));
 });
 
 server.register(registerInternal, { prefix: "/internal" });

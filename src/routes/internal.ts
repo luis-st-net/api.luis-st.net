@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyPluginOptions, FastifyRequest } from "fastify";
+import { hasInternalAccess, createRootDoc, createDoc } from "../utils";
 import os from "os";
 
 export function registerInternal(instance: FastifyInstance, options: FastifyPluginOptions, done: Function) {
@@ -27,4 +28,16 @@ export function registerInternal(instance: FastifyInstance, options: FastifyPlug
 		});
 	});
 	done();
+}
+
+export function internalDoc(request: FastifyRequest, routeOnly: boolean = false): object {
+	const info = {
+		"/": createRootDoc(routeOnly),
+		"/access": createDoc({ methods: ["GET"], usage: "Check if you have internal access" }),
+		"/server": createDoc({ methods: ["GET"], usage: "Information about the server" }),
+	} as Partial<object>;
+	if (!hasInternalAccess(request)) {
+		delete info["/server"];
+	}
+	return info;
 }

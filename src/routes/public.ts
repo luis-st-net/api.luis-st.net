@@ -3,7 +3,7 @@ import { createRootDoc, createDoc, hasInternalAccess } from "../utils";
 
 export function registerPublic(instance: FastifyInstance, options: FastifyPluginOptions, done: Function) {
 	instance.get("/", async (request, response) => {
-		return response.status(200).send(publicInfo(request, true));
+		return response.status(200).send(publicDoc(request, true));
 	});
 	instance.get("/access", async (request, response) => {
 		return response.status(200).send({
@@ -29,4 +29,22 @@ export function registerPublic(instance: FastifyInstance, options: FastifyPlugin
 		});
 	});
 	done();
+}
+
+export function publicDoc(request: FastifyRequest, routeOnly: boolean = false): object {
+	return {
+		"/": createRootDoc(routeOnly),
+		"/access": createDoc({
+			methods: ["GET"],
+			usage: "Check if you have public access",
+		}),
+		"/status": createDoc({
+			methods: ["GET"],
+			usage: "Server status check, returns 200 if the server is up",
+		}),
+		"/debug": createDoc({
+			methods: ["GET"],
+			usage: "Returns the request as json in the response for debugging",
+		}),
+	};
 }
