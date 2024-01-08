@@ -3,6 +3,7 @@ import { configure } from "./environment";
 import { getIp } from "./utils";
 import { root } from "./routes/root";
 import { registerInternal } from "./routes/internal";
+import * as process from "process";
 
 configure();
 
@@ -56,5 +57,5 @@ server.listen(settings, (error, address) => {
 		console.error(error);
 		process.exit(1);
 	}
-	console.log(`Server listening at ${address}`);
+	console.log(`Server listening on ${address}`);
 });

@@ -1,10 +1,7 @@
-import { FastifyInstance, FastifyPluginOptions } from "fastify";
+import { FastifyInstance, FastifyPluginOptions, FastifyRequest } from "fastify";
 import os from "os";
 
 export function registerInternal(instance: FastifyInstance, options: FastifyPluginOptions, done: Function) {
-	instance.get("/health", async (request, response) => {
-		return response.status(200).send({ ok: true });
-	});
 	instance.get("/debug", async (request, response) => {
 		return response.status(200).send({
 			headers: request.headers,
@@ -19,7 +16,7 @@ export function registerInternal(instance: FastifyInstance, options: FastifyPlug
 			}
 		});
 	});
-	instance.get("/status", async (request, response) => {
+	instance.get("/server", async (request, response) => {
 		return response.status(200).send({
 			upTime: os.uptime(),
 			platform: os.platform(),
