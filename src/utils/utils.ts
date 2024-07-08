@@ -1,9 +1,8 @@
 import { FastifyRequest } from "fastify";
-import * as process from "process";
 
-export interface Doc {
+export interface RoutesDoc {
 	methods: Array<string>;
-	usage: string;
+	message: string;
 }
 
 export function getIp(request: FastifyRequest): string {
@@ -17,20 +16,16 @@ export function getIp(request: FastifyRequest): string {
 	return request.ip;
 }
 
-export function hasInternalAccess(request: FastifyRequest): boolean {
-	return process.env.MODE === "dev" || getIp(request) === process.env.IPv4 || getIp(request) === process.env.IPv6;
-}
-
 export function createRootDoc(routeOnly: boolean): object {
 	return {
-		methods: ["GET"],
 		usage: `${routeOnly ? "This routes documentation" : "Documentation for the sub-routes"}`,
+		methods: "GET",
 	};
 }
 
-export function createDoc(doc: Doc): object {
+export function createDoc(doc: RoutesDoc): object {
 	return {
-		methods: doc.methods,
-		usage: doc.usage,
+		message: doc.message,
+		methods: doc.methods.toString(),
 	};
 }

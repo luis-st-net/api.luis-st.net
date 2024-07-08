@@ -1,17 +1,19 @@
 import { FastifyInstance, FastifyPluginOptions, FastifyRequest } from "fastify";
-import { hasInternalAccess, createRootDoc, createDoc } from "../utils";
-import os from "os";
+import { createDoc, createRootDoc } from "../utils/utils";
+import { createAccessInfo, createNoAccessInfo, hasInternalAccess } from "../utils/access";
+import { forbidden } from "../utils/responses";
+import * as os from "os";
 
 export function registerInternal(instance: FastifyInstance, options: FastifyPluginOptions, done: Function) {
+	instance.get("/", async (request, response) => {
+		return response.status(200).send(internalDoc(request, true));
+	});
 	instance.get("/access", async (request, response) => {
-		return response.status(200).send({
-			access: hasInternalAccess(request),
-			message: hasInternalAccess(request) ? "Full access" : "Internal access only",
-		});
+		return response.status(200).send(hasInternalAccess(request) ? createAccessInfo() : createNoAccessInfo("Internal access only"));
 	});
 	instance.get("/server", async (request, response) => {
 		if (!hasInternalAccess(request)) {
-			return response.status(403).send({ error: "Forbidden" });
+			return response.status(403).send(forbidden());
 		}
 		return response.status(200).send({
 			upTime: os.uptime(),
@@ -31,10 +33,16 @@ export function registerInternal(instance: FastifyInstance, options: FastifyPlug
 }
 
 export function internalDoc(request: FastifyRequest, routeOnly: boolean = false): object {
-	const info = {
+	let info = {
 		"/": createRootDoc(routeOnly),
-		"/access": createDoc({ methods: ["GET"], usage: "Check if you have internal access" }),
-		"/server": createDoc({ methods: ["GET"], usage: "Information about the server" }),
+		"/access": createDoc({
+			message: "Check if you have the required access for the internal endpoint",
+			methods: ["GET"],
+		}),
+		"/server": createDoc({
+			message: "Information about the server",
+			methods: ["GET"],
+		}),
 	} as Partial<object>;
 	if (!hasInternalAccess(request)) {
 		delete info["/server"];

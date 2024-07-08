@@ -1,5 +1,5 @@
 import { FastifyRequest } from "fastify";
-import { createDoc, createRootDoc } from "../utils";
+import { createRootDoc } from "../utils/utils";
 import { internalDoc } from "./internal";
 import { publicDoc } from "./public";
 
